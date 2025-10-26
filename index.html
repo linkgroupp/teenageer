@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Tenageer</title>
+  <title>Teenageer</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" />
+  <!-- 🔥 Firebase SDK — compat mode (работает без "дополнительных доменов") -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -238,7 +239,7 @@
 </head>
 <body>
   <header>
-    <h1>Tenageer</h1>
+    <h1>Teenageer</h1>
     <p>Твоё творчество — твой голос</p>
   </header>
 
@@ -295,10 +296,11 @@
   </main>
 
   <footer>
-    <p>© 2025 Tenageer — создано подростками</p>
+    <p>© 2025 Teenageer — создано подростками</p>
   </footer>
 
   <script>
+    // 🔥 ТВОЙ FIREBASE CONFIG — НЕ МЕНЯЙ!
     const firebaseConfig = {
       apiKey: "AIzaSyDihrA8V1G3BPXvfRt31hN0PkrwZwmuLsE",
       authDomain: "teenageer-d3f92.firebaseapp.com",
@@ -309,6 +311,7 @@
       measurementId: "G-EKCKKM9HND"
     };
 
+    // Инициализация Firebase в compat-режиме (работает без "дополнительных доменов")
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
@@ -345,8 +348,6 @@
       const title = document.getElementById('title').value.trim();
       const content = document.getElementById('content').value.trim();
       const isNSFW = document.getElementById('nsfw').checked;
-
-      // Получаем выбранные категории
       const checkboxes = document.querySelectorAll('.categories-group input[type="checkbox"]:checked');
       const categories = Array.from(checkboxes).map(cb => cb.value);
 
@@ -357,7 +358,7 @@
         await db.collection('posts').add({
           title,
           content,
-          categories, // теперь массив!
+          categories,
           nsfw: isNSFW,
           author: user.displayName || user.email,
           authorId: user.uid,
@@ -365,7 +366,7 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        // Очистка
+        // Очистка формы
         document.getElementById('title').value = '';
         document.getElementById('content').value = '';
         document.getElementById('nsfw').checked = false;
@@ -401,15 +402,12 @@
     };
 
     async function loadPosts() {
-      const lists = {
-        games: [], books: [], comics: [], collab: [], discussions: []
-      };
+      const lists = { games: [], books: [], comics: [], collab: [], discussions: [] };
       const user = auth.currentUser;
       try {
         const snapshot = await db.collection('posts').orderBy('createdAt', 'desc').get();
         snapshot.forEach(doc => {
           const post = { id: doc.id, ...doc.data() };
-          // Добавляем пост во все выбранные категории
           post.categories.forEach(cat => {
             if (lists[cat]) lists[cat].push(post);
           });
